@@ -1,0 +1,612 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>구급상자 노트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 약봉투·처방전 같은 정리된 의료 문서 감각. 왼쪽 정렬 마스트헤드 → 대표 글 + 글 목록 → '기준치 처방전' 표 → 응급 신호 띠 */
+:root{
+  --bg:#F1F5F4; --paper:#FFFFFF; --ink:#13292B; --muted:#5A6E6F; --line:#D5E0DE;
+  --accent:#0E6B62; --accent-soft:#DDEEEA; --warn:#B4441E; --warn-soft:#FBEAE2; --ok:#2F7A3E;
+  --display:"Nanum Myeongjo","Noto Serif KR",serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --wrap:1120px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1718; --paper:#152224; --ink:#E4EEEC; --muted:#93A8A7; --line:#253739;
+  --accent:#5CC2B3; --accent-soft:#183634; --warn:#F08A62; --warn-soft:#3A2119; --ok:#7CCB8A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1718; --paper:#152224; --ink:#E4EEEC; --muted:#93A8A7; --line:#253739;
+  --accent:#5CC2B3; --accent-soft:#183634; --warn:#F08A62; --warn-soft:#3A2119; --ok:#7CCB8A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{text-wrap:balance;line-height:1.3;margin:0}
+
+/* Header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.cross{width:28px;height:28px;position:relative;flex:none}
+.cross::before,.cross::after{content:"";position:absolute;background:var(--accent);border-radius:2px}
+.cross::before{left:9px;top:0;width:10px;height:28px}
+.cross::after{top:9px;left:0;height:10px;width:28px}
+.brand b{font-family:var(--display);font-size:21px;font-weight:800;letter-spacing:-.01em}
+nav.cats{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav.cats a{text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;color:var(--muted);font-weight:500}
+nav.cats a:hover{color:var(--ink);background:var(--accent-soft)}
+nav.cats a.on{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--bg);min-width:0}
+.search input{border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink);width:170px;outline:none;min-width:0}
+.search svg{flex:none;stroke:var(--muted)}
+
+/* Home hero */
+.hero{padding-block:48px 32px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.6vw,50px);letter-spacing:-.02em;margin-top:10px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lede{color:var(--muted);max-width:34em;margin:16px 0 0}
+.hero .stats{display:flex;gap:28px;border-left:1px solid var(--line);padding-left:28px}
+.stat .n{font-family:var(--display);font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13px;color:var(--muted)}
+
+/* Featured + list */
+.section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:28px 14px;border-bottom:2px solid var(--ink)}
+.section-h h2{font-family:var(--display);font-size:24px;font-weight:800}
+.section-h span{font-size:13px;color:var(--muted)}
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:24px;text-decoration:none}
+.feature .art{min-height:260px;background:var(--accent-soft);position:relative;overflow:hidden}
+.feature .art canvas{position:absolute;inset:0;width:100%;height:100%}
+.feature .txt{padding:32px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.feature h3{font-family:var(--display);font-size:clamp(22px,2.6vw,30px);font-weight:800}
+.feature p{margin:0;color:var(--muted)}
+.feature:hover h3{color:var(--accent)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.02em}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.meta{font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+
+.posts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px}
+.post{display:flex;flex-direction:column;gap:8px;padding-block:22px;border-bottom:1px solid var(--line);text-decoration:none;min-width:0}
+.post h3{font-size:18px;font-weight:700;line-height:1.45}
+.post p{margin:0;font-size:14.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post:hover h3{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.empty{padding:40px 0;color:var(--muted)}
+
+/* Reference slip */
+.split{display:grid;grid-template-columns:1.25fr .75fr;gap:32px;margin-top:48px;align-items:start}
+.slip{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px 26px 18px;min-width:0}
+.slip-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:14px;flex-wrap:wrap}
+.slip-head h2{font-family:var(--display);font-size:22px;font-weight:800}
+.slip-head small{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:460px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+td.v{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.v.good{color:var(--ok)} td.v.bad{color:var(--warn)}
+.src{font-size:12px;color:var(--muted);margin:12px 0 0}
+
+.alert{background:var(--warn-soft);border-radius:14px;padding:24px;min-width:0}
+.alert .eyebrow{color:var(--warn)}
+.alert h2{font-family:var(--display);font-size:22px;font-weight:800;margin-top:6px}
+.alert ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.alert li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:14.5px;line-height:1.55}
+.alert li::before{content:"";width:10px;height:10px;margin-top:6px;border-radius:2px;background:var(--warn)}
+.phone{margin-top:16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.phone b{font-family:var(--mono);font-size:30px;color:var(--warn)}
+.phone span{font-size:13px;color:var(--muted)}
+
+/* Article */
+.article{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:56px;padding-block:36px 24px}
+.crumb{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.crumb a{text-decoration:none;color:var(--accent);font-weight:500}
+.article h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,42px);letter-spacing:-.02em;margin:14px 0 14px}
+.article .sum{font-size:18px;color:var(--muted);margin:0 0 18px;max-width:36em}
+.byline{display:flex;gap:14px;align-items:center;padding-block:14px;border-block:1px solid var(--line);flex-wrap:wrap}
+.byline .meta{flex:1}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.prose{max-width:40em;font-size:17px;line-height:1.85}
+.prose h2{font-family:var(--display);font-size:24px;font-weight:800;margin:44px 0 12px;scroll-margin-top:90px}
+.prose h3{font-size:18px;margin:28px 0 8px}
+.prose p{margin:0 0 16px}
+.prose ul,.prose ol{padding-left:1.3em;margin:0 0 18px}
+.prose li{margin-bottom:6px}
+.prose strong{color:var(--ink);background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
+.box{border-radius:12px;padding:18px 20px;margin:24px 0;font-size:15.5px;line-height:1.7}
+.box b.h{display:block;font-size:13px;letter-spacing:.06em;margin-bottom:6px}
+.box ul{margin:0;padding-left:1.2em}
+.box.tip{background:var(--accent-soft)} .box.tip b.h{color:var(--accent)}
+.box.go{background:var(--warn-soft)} .box.go b.h{color:var(--warn)}
+.box.myth{border:1px dashed var(--line)} .box.myth b.h{color:var(--muted)}
+.prose .tbl{margin:8px 0 22px}
+.prose table{font-size:15px}
+.check{list-style:none;padding:0!important;display:grid;gap:4px}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;cursor:pointer}
+.check label:hover{background:var(--accent-soft)}
+.check input{width:18px;height:18px;margin-top:5px;accent-color:var(--accent);flex:none}
+.check input:checked + span{color:var(--muted);text-decoration:line-through}
+.progress{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.disclaim{max-width:40em;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:40px}
+
+aside.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 90px);align-self:start;display:grid;gap:28px}
+.toc b,.rel b{font-size:12px;letter-spacing:.1em;color:var(--muted);font-family:var(--mono)}
+.toc ol{list-style:none;padding:0;margin:10px 0 0;border-left:2px solid var(--line)}
+.toc a{display:block;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;text-decoration:none;font-size:14px;color:var(--muted)}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+.rel a{display:block;text-decoration:none;font-size:14.5px;font-weight:600;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.rel a:hover{color:var(--accent)}
+
+footer{margin-top:64px;border-top:1px solid var(--line);background:var(--paper)}
+footer .wrap{padding-block:28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+footer p{margin:0;max-width:44em}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-size:14px}
+
+@media (max-width:900px){
+  .hero,.split,.feature{grid-template-columns:1fr}
+  .hero .stats{border-left:0;padding-left:0}
+  .posts{grid-template-columns:1fr 1fr}
+  .article{grid-template-columns:1fr}
+  aside.side{position:static}
+  .feature .art{min-height:180px}
+}
+@media (max-width:620px){
+  .posts{grid-template-columns:1fr}
+  .search{flex:1}.search input{width:100%}
+  .top .wrap{gap:12px}
+  nav.cats{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}
+  nav.cats a{white-space:nowrap}
+  .feature .txt{padding:22px}
+  .prose{font-size:16.5px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="구급상자 노트 홈"><span class="cross" aria-hidden="true"></span><b>구급상자 노트</b></a>
+    <nav class="cats" id="cats" aria-label="카테고리"></nav>
+    <label class="search" for="q">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="증상·키워드 검색" autocomplete="off">
+    </label>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <p><b>구급상자 노트</b>는 일상에서 꼭 알아야 할 의료상식을 쉬운 말로 정리하는 블로그입니다. 이 글들은 일반적인 건강 정보이며, 개인의 진단과 치료를 대신하지 않습니다. 증상이 있으면 의사·약사와 상담하세요.</p>
+    <p>응급 119 · 의료상담 120(지역 콜센터) · © 2026 구급상자 노트</p>
+  </div>
+</footer>
+
+<script>
+const CATS=[
+  {id:"all",name:"전체"},
+  {id:"first-aid",name:"응급처치"},
+  {id:"numbers",name:"건강 수치"},
+  {id:"medicine",name:"약 바로 알기"},
+  {id:"emergency",name:"위급 신호"},
+  {id:"daily",name:"생활 건강"}
+];
+
+const POSTS=[
+{
+slug:"first-aid-kit",cat:"daily",date:"2026-11-03",min:5,featured:true,
+title:"우리 집 구급상자, 이 14가지면 충분합니다",
+sum:"막상 다치면 밴드 하나가 안 보이죠. 꼭 필요한 것만 골라 정리한 가정용 구급상자 체크리스트입니다. 체크하면서 직접 점검해 보세요.",
+body:`
+<p>구급상자는 '많이' 채우는 것보다 <strong>필요할 때 바로 찾을 수 있게</strong> 채우는 것이 중요합니다. 의료소모품을 오래 다뤄 오면서 가정에 꼭 있었으면 하는 것만 추렸습니다.</p>
+<h2 id="s1">상처·지혈용</h2>
+<ul class="check" data-group="kit">
+<li><label><input type="checkbox" id="kit-1"><span>멸균 거즈 (낱개 포장) — 지혈과 상처 덮기의 기본</span></label></li>
+<li><label><input type="checkbox" id="kit-2"><span>일회용 밴드 (크기별) — 손가락용 모양 밴드가 있으면 편합니다</span></label></li>
+<li><label><input type="checkbox" id="kit-3"><span>습윤(하이드로콜로이드) 밴드 — 까진 상처, 물집에</span></label></li>
+<li><label><input type="checkbox" id="kit-4"><span>종이 반창고 / 의료용 테이프</span></label></li>
+<li><label><input type="checkbox" id="kit-5"><span>탄력붕대 — 삐었을 때 압박·고정용</span></label></li>
+<li><label><input type="checkbox" id="kit-6"><span>멸균 생리식염수 (소용량) — 상처·눈 세척용</span></label></li>
+</ul>
+<h2 id="s2">도구</h2>
+<ul class="check" data-group="kit">
+<li><label><input type="checkbox" id="kit-7"><span>디지털 체온계</span></label></li>
+<li><label><input type="checkbox" id="kit-8"><span>핀셋과 작은 가위 — 가시 빼기, 테이프 자르기</span></label></li>
+<li><label><input type="checkbox" id="kit-9"><span>일회용 위생장갑 몇 켤레</span></label></li>
+<li><label><input type="checkbox" id="kit-10"><span>냉찜질팩 (순간냉각팩)</span></label></li>
+</ul>
+<h2 id="s3">상비약</h2>
+<ul class="check" data-group="kit">
+<li><label><input type="checkbox" id="kit-11"><span>해열진통제 (아세트아미노펜 또는 이부프로펜)</span></label></li>
+<li><label><input type="checkbox" id="kit-12"><span>상처용 연고</span></label></li>
+<li><label><input type="checkbox" id="kit-13"><span>소화제·지사제</span></label></li>
+<li><label><input type="checkbox" id="kit-14"><span>가족 비상연락처와 복용 중인 약 목록 메모</span></label></li>
+</ul>
+<p class="progress" id="kit-progress"></p>
+<div class="box tip"><b class="h">관리 요령</b>
+<ul><li>6개월에 한 번, 약의 <strong>사용기한</strong>을 확인하세요. 개봉한 연고·시럽은 표시 기한보다 빨리 변할 수 있습니다.</li>
+<li>구급상자는 아이 손이 닿지 않으면서 어른은 금방 꺼낼 수 있는 곳에 둡니다. 습기 많은 욕실은 피하세요.</li>
+<li>기한이 지난 약은 일반 쓰레기로 버리지 말고 약국이나 보건소의 폐의약품 수거함에 넣어 주세요.</li></ul></div>
+`},
+{
+slug:"blood-pressure",cat:"numbers",date:"2026-10-28",min:6,
+title:"혈압 120/80, 숫자 두 개를 제대로 읽는 법",
+sum:"위 숫자와 아래 숫자는 무엇을 뜻할까요? 집에서 혈압을 재는 올바른 방법과 단계별 기준을 정리했습니다.",
+body:`
+<p>혈압계에 뜨는 두 숫자 중 위 숫자는 심장이 수축할 때의 <strong>수축기 혈압</strong>, 아래 숫자는 심장이 쉬는 동안의 <strong>이완기 혈압</strong>입니다. 단위는 mmHg(수은주 밀리미터)입니다.</p>
+<h2 id="s1">혈압 단계 기준 (진료실 측정)</h2>
+<div class="tbl"><table>
+<thead><tr><th>분류</th><th>수축기</th><th></th><th>이완기</th></tr></thead>
+<tbody>
+<tr><td>정상</td><td class="v good">120 미만</td><td>그리고</td><td class="v good">80 미만</td></tr>
+<tr><td>주의 혈압</td><td class="v">120–129</td><td>그리고</td><td class="v">80 미만</td></tr>
+<tr><td>고혈압 전단계</td><td class="v">130–139</td><td>또는</td><td class="v">80–89</td></tr>
+<tr><td>고혈압 1기</td><td class="v bad">140–159</td><td>또는</td><td class="v bad">90–99</td></tr>
+<tr><td>고혈압 2기</td><td class="v bad">160 이상</td><td>또는</td><td class="v bad">100 이상</td></tr>
+</tbody></table></div>
+<p>대한고혈압학회 진료지침 기준입니다. 두 숫자 중 <strong>하나만 높아도</strong> 높은 쪽 단계로 봅니다.</p>
+<h2 id="s2">집에서 재는 올바른 방법</h2>
+<ol>
+<li><b>아침</b>: 일어나서 1시간 안에, 소변을 본 뒤, 아침 식사와 약 먹기 전에 잽니다.</li>
+<li><b>저녁</b>: 잠자리에 들기 전에 잽니다.</li>
+<li>등을 기대고 앉아 <strong>5분 정도 쉰 뒤</strong>, 팔을 심장 높이의 탁자에 올려놓고 잽니다.</li>
+<li>1~2분 간격으로 두 번 재서 평균을 기록합니다.</li>
+<li>측정 전 30분 동안은 커피, 담배, 운동을 피합니다.</li>
+</ol>
+<div class="box tip"><b class="h">알아두면 좋은 점</b>가정혈압은 진료실보다 기준이 조금 낮습니다. 집에서 잰 평균이 <strong>135/85mmHg 이상</strong>이면 고혈압으로 봅니다. 병원에만 가면 혈압이 오르는 '백의 고혈압'을 가려내는 데도 가정혈압 기록이 큰 도움이 됩니다.</div>
+<div class="box go"><b class="h">바로 병원에 가야 할 때</b>혈압이 180/120mmHg 이상이면서 심한 두통, 가슴 통증, 숨참, 시야 흐림, 한쪽 팔다리 힘 빠짐이 있으면 지체하지 말고 119에 연락하세요.</div>
+`},
+{
+slug:"fever",cat:"first-aid",date:"2026-10-21",min:5,
+title:"열이 날 때, 몇 도부터 걱정해야 할까?",
+sum:"정상 체온의 범위, 해열제 고르는 법, 그리고 아이·어르신에게 특히 주의해야 할 발열 신호를 알려드립니다.",
+body:`
+<p>사람의 정상 체온은 대략 <strong>36.5~37.5℃</strong>이며, 하루 중에도 0.5℃ 정도 오르내립니다. 보통 <strong>38.0℃ 이상</strong>을 발열로 봅니다. 열은 몸이 감염과 싸우는 반응이라, 숫자 자체보다 <strong>전신 상태</strong>가 더 중요합니다.</p>
+<h2 id="s1">체온 재는 요령</h2>
+<ul>
+<li>귀 체온계는 귀를 살짝 뒤로 당겨 귓구멍을 곧게 편 뒤 잽니다.</li>
+<li>샤워 직후, 식사 직후, 이불을 덮고 있던 직후에는 30분쯤 지나 잽니다.</li>
+<li>같은 체온계로 같은 부위를 재야 변화를 비교할 수 있습니다.</li>
+</ul>
+<h2 id="s2">해열제, 무엇이 다를까</h2>
+<div class="tbl"><table>
+<thead><tr><th>성분</th><th>특징</th><th>주의</th></tr></thead>
+<tbody>
+<tr><td>아세트아미노펜</td><td>위장 부담이 적음. 공복에도 복용 가능</td><td>하루 최대량을 넘기면 간 손상 위험. 음주 중 복용 피하기</td></tr>
+<tr><td>이부프로펜</td><td>해열·진통·소염 작용</td><td>위장 장애가 있을 수 있어 식후 복용. 콩팥 질환자는 상담 필요</td></tr>
+</tbody></table></div>
+<p>감기약·종합감기약에도 같은 성분이 들어 있는 경우가 많습니다. <strong>두 가지 약을 함께 먹을 때는 성분표를 꼭 확인</strong>하세요. 겹치면 과량 복용이 됩니다.</p>
+<div class="box myth"><b class="h">잘못 알려진 상식</b>알코올로 몸을 닦거나 얼음물로 씻기는 것은 권하지 않습니다. 오한을 일으키고, 아이는 피부로 알코올을 흡수할 수 있습니다. 미지근한 물수건이 낫고, 옷을 얇게 입혀 열이 빠지게 해 주세요.</div>
+<div class="box go"><b class="h">바로 진료가 필요한 경우</b><ul>
+<li>생후 3개월 미만 아기가 38℃ 이상일 때</li>
+<li>40℃ 가까운 고열, 또는 열이 3일 넘게 계속될 때</li>
+<li>목이 뻣뻣함, 심한 두통, 의식이 흐려짐, 경련</li>
+<li>숨이 가쁘거나, 소변량이 크게 줄었을 때</li></ul></div>
+`},
+{
+slug:"cuts",cat:"first-aid",date:"2026-10-14",min:4,
+title:"베이고 까졌을 때 응급처치 3단계",
+sum:"씻고, 누르고, 덮기. 흔히 하는 소독약 실수와 꿰매야 하는 상처를 구별하는 기준까지 정리했습니다.",
+body:`
+<h2 id="s1">1단계 · 씻기</h2>
+<p>흐르는 깨끗한 물이나 생리식염수로 상처 안의 흙과 이물질을 충분히 씻어냅니다. 감염을 막는 데 가장 효과적인 단계입니다.</p>
+<h2 id="s2">2단계 · 누르기</h2>
+<p>깨끗한 거즈를 대고 <strong>10분 이상 꾹 눌러</strong> 지혈합니다. 중간에 피가 멎었는지 자꾸 들춰 보면 다시 피가 납니다. 가능하면 상처 부위를 심장보다 높이 올립니다.</p>
+<h2 id="s3">3단계 · 덮기</h2>
+<p>상처는 마르게 두는 것보다 <strong>촉촉하게 덮어 두는 편</strong>이 더 빨리 낫고 흉도 덜 남습니다. 연고를 얇게 바르고 밴드나 습윤 밴드로 덮어 주세요.</p>
+<div class="box myth"><b class="h">잘못 알려진 상식</b>과산화수소(거품 나는 소독약)를 상처에 반복해서 바르면 새로 자라는 피부 세포까지 손상될 수 있습니다. 대부분의 작은 상처는 물로 잘 씻는 것으로 충분합니다.</div>
+<div class="box go"><b class="h">병원에 가야 하는 상처</b><ul>
+<li>10분 넘게 눌러도 피가 멎지 않을 때</li>
+<li>상처가 깊거나 벌어져 있을 때 (봉합은 보통 빠를수록 좋습니다)</li>
+<li>동물이나 사람에게 물렸을 때</li>
+<li>녹슨 금속·흙에 다쳤는데 파상풍 예방접종을 맞은 지 10년이 넘었을 때</li>
+<li>며칠 뒤 붓고, 열감, 고름, 붉은 줄이 번질 때</li></ul></div>
+`},
+{
+slug:"burns",cat:"first-aid",date:"2026-10-07",min:4,
+title:"화상, 처음 20분이 흉터를 결정합니다",
+sum:"얼음, 된장, 치약은 모두 금물입니다. 흐르는 물로 식히는 정확한 방법과 병원에 가야 하는 화상의 기준.",
+body:`
+<h2 id="s1">가장 먼저 할 일</h2>
+<ol>
+<li>뜨거운 원인에서 즉시 떨어집니다. 옷이 달라붙지 않았다면 반지·시계·옷을 빨리 벗깁니다(부으면 빠지지 않습니다).</li>
+<li><strong>시원한 흐르는 물(수돗물)에 20분</strong> 식힙니다. 다친 지 3시간 이내라면 늦게라도 식히는 효과가 있습니다.</li>
+<li>깨끗한 비닐 랩이나 멸균 거즈로 느슨하게 덮습니다.</li>
+</ol>
+<div class="box myth"><b class="h">하지 말아야 할 것</b><ul>
+<li><b>얼음·얼음물</b>: 혈관을 수축시켜 조직 손상을 키우고 동상까지 생길 수 있습니다.</li>
+<li><b>된장·치약·소주·감자</b>: 감염 위험만 높이고 진료를 방해합니다.</li>
+<li><b>물집 터뜨리기</b>: 물집은 천연 보호막입니다. 그대로 두세요.</li></ul></div>
+<div class="box go"><b class="h">병원(또는 119)에 가야 하는 화상</b><ul>
+<li>얼굴, 손, 발, 생식기, 관절 부위 화상</li>
+<li>다친 사람의 손바닥보다 넓은 화상</li>
+<li>피부가 하얗거나 검게 변하고 오히려 통증이 덜한 깊은 화상</li>
+<li>전기·화학물질 화상, 연기를 들이마셨을 때</li>
+<li>영유아와 어르신의 화상</li></ul></div>
+`},
+{
+slug:"blood-sugar",cat:"numbers",date:"2026-09-30",min:5,
+title:"공복혈당과 당화혈색소, 건강검진표 읽기",
+sum:"검진 결과지의 혈당 숫자가 '정상', '주의', '당뇨'로 나뉘는 기준과 전단계에서 할 수 있는 일.",
+body:`
+<p>건강검진 결과지에서 혈당 관련 숫자는 보통 두 가지입니다. 8시간 이상 금식 후 잰 <strong>공복혈당</strong>, 그리고 지난 2~3개월의 평균 혈당을 보여 주는 <strong>당화혈색소(HbA1c)</strong>입니다.</p>
+<h2 id="s1">기준표</h2>
+<div class="tbl"><table>
+<thead><tr><th>구분</th><th>공복혈당 (mg/dL)</th><th>당화혈색소 (%)</th></tr></thead>
+<tbody>
+<tr><td>정상</td><td class="v good">100 미만</td><td class="v good">5.7 미만</td></tr>
+<tr><td>당뇨병 전단계</td><td class="v">100–125</td><td class="v">5.7–6.4</td></tr>
+<tr><td>당뇨병</td><td class="v bad">126 이상</td><td class="v bad">6.5 이상</td></tr>
+</tbody></table></div>
+<p>당뇨병 진단은 한 번의 수치만으로 내리지 않고, 다른 날 다시 검사하거나 여러 검사를 함께 보고 의사가 판단합니다.</p>
+<h2 id="s2">전단계라면, 지금이 기회입니다</h2>
+<p>당뇨병 전단계는 생활습관으로 되돌릴 수 있는 시기입니다.</p>
+<ul>
+<li>체중의 <strong>5~7%</strong>만 줄여도 당뇨병으로 넘어갈 위험이 크게 낮아집니다.</li>
+<li>빠르게 걷기 등 중강도 운동을 <strong>일주일에 150분</strong> 이상 해 보세요.</li>
+<li>흰쌀·흰빵·단 음료를 줄이고, 채소와 단백질을 먼저 먹는 순서도 도움이 됩니다.</li>
+</ul>
+<div class="box go"><b class="h">이런 증상이 있다면 검사를 받으세요</b>물을 자주 많이 마심, 소변을 자주 봄, 이유 없는 체중 감소, 상처가 잘 낫지 않음.</div>
+`},
+{
+slug:"medicine-habits",cat:"medicine",date:"2026-09-22",min:5,
+title:"'식후 30분'의 진짜 뜻과 약 먹을 때 피할 것",
+sum:"약봉투에 적힌 복용법의 의미, 약과 함께 먹으면 안 되는 음식, 남은 항생제 처리법까지.",
+body:`
+<h2 id="s1">'식후 30분'은 꼭 30분일까?</h2>
+<p>대부분은 <strong>복용 시간을 규칙적으로 지키고, 위 부담을 줄이기 위한</strong> 안내입니다. 30분을 정확히 지키는 것보다 빼먹지 않는 것이 더 중요합니다. 다만 '식전'·'공복'이라고 적힌 약은 음식과 같이 먹으면 흡수가 떨어지므로 지켜 주세요.</p>
+<h2 id="s2">약과 궁합이 나쁜 음식</h2>
+<div class="tbl"><table>
+<thead><tr><th>음식</th><th>주의할 약</th><th>이유</th></tr></thead>
+<tbody>
+<tr><td>자몽·자몽주스</td><td>일부 고지혈증약, 혈압약 등</td><td>약 분해를 막아 혈중 농도가 지나치게 올라갈 수 있음</td></tr>
+<tr><td>우유·칼슘제</td><td>일부 항생제, 골다공증약</td><td>칼슘과 결합해 흡수가 떨어짐</td></tr>
+<tr><td>술</td><td>해열진통제, 수면제, 당뇨약 등</td><td>간 손상, 졸음, 저혈당 위험 증가</td></tr>
+<tr><td>커피·에너지음료</td><td>감기약(카페인 함유)</td><td>카페인이 겹쳐 두근거림·불면</td></tr>
+</tbody></table></div>
+<h2 id="s3">항생제는 끝까지</h2>
+<p>증상이 좋아졌다고 항생제를 중간에 끊으면 남은 균이 다시 늘거나 내성균이 생길 수 있습니다. <strong>처방받은 기간을 끝까지</strong> 복용하고, 남은 약을 다음에 아플 때 임의로 먹지 마세요.</p>
+<div class="box tip"><b class="h">약사에게 물어보세요</b>여러 병원에서 약을 받거나 영양제를 함께 먹는다면, 단골 약국 한 곳에서 '복용 중인 약 전체'를 보여 주고 상담받는 것이 가장 안전합니다.</div>
+`},
+{
+slug:"stroke-signs",cat:"emergency",date:"2026-09-15",min:4,
+title:"뇌졸중 신호 '이웃손발시선', 외워 두면 생명을 지킵니다",
+sum:"갑자기 나타나는 뇌졸중과 심근경색 신호를 알아보는 법. 의심되면 기다리지 말고 119입니다.",
+body:`
+<p>뇌졸중은 치료가 빠를수록 결과가 좋습니다. 막힌 혈관을 뚫는 정맥 혈전용해제는 증상이 시작되고 <strong>4.5시간 안</strong>에 써야 효과가 있습니다. 아래 신호 중 <strong>하나라도</strong> 갑자기 나타나면 바로 119에 연락하세요.</p>
+<h2 id="s1">이웃손발시선</h2>
+<div class="tbl"><table>
+<thead><tr><th>확인</th><th>방법</th><th>위험 신호</th></tr></thead>
+<tbody>
+<tr><td><b>이</b>웃</td><td>"이~" 하고 웃어 보게 합니다</td><td>한쪽 입꼬리가 처짐</td></tr>
+<tr><td><b>손</b></td><td>두 팔을 앞으로 뻗게 합니다</td><td>한쪽 팔이 내려가거나 힘이 없음</td></tr>
+<tr><td><b>발</b>음</td><td>간단한 문장을 따라 하게 합니다</td><td>말이 어눌하거나 알아듣지 못함</td></tr>
+<tr><td><b>시선</b></td><td>눈동자를 봅니다</td><td>시선이 한쪽으로 쏠리거나 갑자기 잘 안 보임</td></tr>
+</tbody></table></div>
+<p><strong>증상이 시작된 시각</strong>을 꼭 기억해 두세요. 치료 방법을 정하는 데 가장 중요한 정보입니다. 잠에서 깨어 발견했다면 '마지막으로 정상이었던 시각'을 알려 주세요.</p>
+<h2 id="s2">심근경색 신호도 함께</h2>
+<ul>
+<li>가슴을 짓누르거나 쥐어짜는 통증이 <strong>몇 분 넘게</strong> 계속됨</li>
+<li>통증이 턱, 왼쪽 어깨, 팔, 등으로 퍼짐</li>
+<li>식은땀, 숨참, 메스꺼움 (여성·노인·당뇨 환자는 통증 없이 이런 증상만 있기도 합니다)</li>
+</ul>
+<div class="box go"><b class="h">이렇게 하세요</b><ul>
+<li>직접 운전해서 병원에 가지 말고 119를 부르세요. 구급대가 적합한 병원으로 바로 이송합니다.</li>
+<li>뇌졸중이 의심될 때는 물이나 약을 먹이지 마세요. 삼키는 힘이 떨어져 사레가 들 수 있습니다.</li>
+<li>"좀 쉬면 괜찮아지겠지" 하고 기다리는 것이 가장 위험합니다.</li></ul></div>
+`},
+{
+slug:"hand-washing",cat:"daily",date:"2026-09-08",min:3,
+title:"손 씻기 30초, 제대로 하면 감염병 절반이 줄어듭니다",
+sum:"비누로 30초, 놓치기 쉬운 손끝과 엄지까지. 감기와 독감을 구별하는 법도 함께 정리했습니다.",
+body:`
+<p>흐르는 물에 비누로 <strong>30초 이상</strong> 씻는 것이 기본입니다. '생일 축하' 노래를 두 번 부르는 정도의 시간입니다.</p>
+<h2 id="s1">놓치기 쉬운 6곳</h2>
+<ol>
+<li>손바닥과 손바닥</li>
+<li>손등 (손바닥으로 문지르기)</li>
+<li>손가락 사이</li>
+<li>손가락 마디 (두 손을 깍지 끼듯 맞잡고)</li>
+<li>엄지 (반대 손으로 감싸 돌리기)</li>
+<li>손톱 밑 (손바닥에 손끝을 문지르기)</li>
+</ol>
+<div class="box tip"><b class="h">손 소독제를 쓸 때</b>물과 비누를 쓸 수 없을 때는 알코올 60% 이상 손 소독제를 손 전체에 충분히 바르고 마를 때까지 문지릅니다. 눈에 보이게 더러운 손은 소독제보다 비누 씻기가 낫습니다.</div>
+<h2 id="s2">감기와 독감, 어떻게 다를까</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>감기</th><th>독감(인플루엔자)</th></tr></thead>
+<tbody>
+<tr><td>시작</td><td>서서히</td><td>갑자기</td></tr>
+<tr><td>열</td><td>없거나 미열</td><td>38℃ 이상 고열 흔함</td></tr>
+<tr><td>몸살</td><td>가벼움</td><td>근육통·오한이 심함</td></tr>
+<tr><td>주요 증상</td><td>콧물, 재채기, 목 따끔</td><td>두통, 심한 피로, 마른기침</td></tr>
+</tbody></table></div>
+<p>독감은 증상 시작 후 이틀 안에 항바이러스제를 쓰면 효과가 좋습니다. 고열과 몸살이 갑자기 시작됐다면 빨리 진료를 받으세요. 매년 가을 예방접종도 잊지 마세요.</p>
+`}
+];
+
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const catName=id=>(CATS.find(c=>c.id===id)||{}).name||"";
+const fmt=d=>{const [y,m,dd]=d.split("-");return `${y}. ${+m}. ${+dd}.`};
+let query="";
+
+function renderCats(active){
+  $("#cats").innerHTML=CATS.map(c=>`<a href="#${c.id==="all"?"home":"cat-"+c.id}" class="${c.id===active?"on":""}">${c.name}</a>`).join("");
+}
+function card(p){
+  return `<a class="post" href="#post-${p.slug}">
+    <span class="tag"><i></i>${catName(p.cat)}</span>
+    <h3>${p.title}</h3><p>${p.sum}</p>
+    <span class="meta"><span>${fmt(p.date)}</span><span>읽는 시간 ${p.min}분</span></span></a>`;
+}
+function filtered(cat){
+  const q=query.trim().toLowerCase();
+  return POSTS.filter(p=>(cat==="all"||p.cat===cat)&&(!q||(p.title+p.sum+p.body.replace(/<[^>]+>/g,"")).toLowerCase().includes(q)));
+}
+
+function home(cat="all"){
+  renderCats(cat);
+  const list=filtered(cat);
+  const feat=POSTS.find(p=>p.featured);
+  const showFeat=cat==="all"&&!query;
+  const rest=showFeat?list.filter(p=>p!==feat):list;
+  app.innerHTML=`
+  ${cat==="all"&&!query?`
+  <section class="wrap hero">
+    <div>
+      <div class="eyebrow">Everyday Medical Notes</div>
+      <h1>아플 때 당황하지 않도록,<br><em>꼭 필요한 의료상식</em>만 쉽게.</h1>
+      <p class="lede">혈압 숫자 읽는 법부터 화상 응급처치, 약 먹는 요령까지. 22년 동안 의료 현장 곁에서 배운 것을 누구나 알아듣는 말로 정리합니다.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">${POSTS.length}</div><div class="l">발행한 글</div></div>
+      <div class="stat"><div class="n">${CATS.length-1}</div><div class="l">카테고리</div></div>
+      <div class="stat"><div class="n">119</div><div class="l">기억할 번호</div></div>
+    </div>
+  </section>
+  <section class="wrap">
+    <a class="feature" href="#post-${feat.slug}">
+      <div class="art"><canvas id="art" aria-hidden="true"></canvas></div>
+      <div class="txt">
+        <span class="tag"><i></i>이번 주 추천 · ${catName(feat.cat)}</span>
+        <h3>${feat.title}</h3><p>${feat.sum}</p>
+        <span class="meta"><span>${fmt(feat.date)}</span><span>읽는 시간 ${feat.min}분</span></span>
+      </div>
+    </a>
+  </section>`:""}
+  <section class="wrap">
+    <div class="section-h"><h2>${query?`'${esc(query)}' 검색 결과`:cat==="all"?"최근 글":catName(cat)}</h2><span>${rest.length}개의 글</span></div>
+    ${rest.length?`<div class="posts">${rest.map(card).join("")}</div>`:`<p class="empty">찾는 글이 없습니다. '혈압', '화상', '해열제'처럼 짧은 단어로 검색해 보세요.</p>`}
+  </section>
+  ${cat==="all"&&!query?`
+  <section class="wrap split">
+    <div class="slip">
+      <div class="slip-head"><h2>한눈에 보는 건강 기준치</h2><small>성인 기준 · 2026 업데이트</small></div>
+      <div class="tbl"><table>
+        <thead><tr><th>항목</th><th>정상 범위</th><th>주의가 필요한 수치</th></tr></thead>
+        <tbody>
+          <tr><td>혈압 (진료실)</td><td class="v good">120/80 mmHg 미만</td><td class="v bad">140/90 이상 고혈압</td></tr>
+          <tr><td>가정혈압 평균</td><td class="v good">135/85 미만</td><td class="v bad">135/85 이상</td></tr>
+          <tr><td>공복혈당</td><td class="v good">100 mg/dL 미만</td><td class="v bad">126 이상 당뇨</td></tr>
+          <tr><td>당화혈색소</td><td class="v good">5.7% 미만</td><td class="v bad">6.5% 이상 당뇨</td></tr>
+          <tr><td>체온</td><td class="v good">36.5–37.5 ℃</td><td class="v bad">38.0 ℃ 이상 발열</td></tr>
+          <tr><td>안정 시 맥박</td><td class="v good">60–100 회/분</td><td class="v bad">100 초과 또는 불규칙</td></tr>
+          <tr><td>체질량지수(BMI)</td><td class="v good">18.5–22.9</td><td class="v bad">25 이상 비만(한국 기준)</td></tr>
+        </tbody></table></div>
+      <p class="src">대한고혈압학회·대한당뇨병학회·대한비만학회 기준을 바탕으로 정리. 개인의 목표치는 담당 의사와 상의하세요.</p>
+    </div>
+    <div class="alert">
+      <div class="eyebrow">Call 119</div>
+      <h2>이럴 땐 고민 말고 바로 신고</h2>
+      <ul>
+        <li>갑자기 한쪽 얼굴·팔다리에 힘이 빠지거나 말이 어눌해질 때</li>
+        <li>가슴을 짓누르는 통증이 몇 분 넘게 계속될 때</li>
+        <li>숨쉬기 힘들거나 입술이 파래질 때</li>
+        <li>의식이 없거나, 처음 겪는 경련이 있을 때</li>
+        <li>눌러도 멎지 않는 출혈, 넓은 화상</li>
+      </ul>
+      <div class="phone"><b>119</b><span>증상이 애매하면 의료상담도 119에서 안내받을 수 있습니다.</span></div>
+    </div>
+  </section>`:""}`;
+  if(showFeat) drawArt();
+}
+
+function article(slug){
+  const p=POSTS.find(x=>x.slug===slug);
+  if(!p){home();return}
+  renderCats(p.cat);
+  const heads=[...p.body.matchAll(/<h2 id="(\w+)">(.*?)<\/h2>/g)];
+  const rel=POSTS.filter(x=>x!==p&&x.cat===p.cat).concat(POSTS.filter(x=>x!==p&&x.cat!==p.cat)).slice(0,4);
+  app.innerHTML=`
+  <div class="wrap article">
+    <article style="min-width:0">
+      <div class="crumb"><a href="#home">홈</a><span>/</span><a href="#cat-${p.cat}">${catName(p.cat)}</a></div>
+      <h1>${p.title}</h1>
+      <p class="sum">${p.sum}</p>
+      <div class="byline">
+        <span class="meta"><span>글 · Derek</span><span>${fmt(p.date)}</span><span>읽는 시간 ${p.min}분</span></span>
+        <button class="btn" id="copy" type="button">링크 복사</button>
+      </div>
+      <div class="prose">${p.body}</div>
+      <p class="disclaim">이 글은 일반적인 건강 정보로, 개인의 진단이나 치료를 대신하지 않습니다. 증상이 계속되거나 걱정된다면 의사·약사와 상담하세요. 응급 상황에서는 119에 먼저 연락하세요.</p>
+    </article>
+    <aside class="side">
+      ${heads.length?`<nav class="toc" aria-label="목차"><b>목차</b><ol>${heads.map(h=>`<li><a href="#post-${p.slug}" data-jump="${h[1]}">${h[2]}</a></li>`).join("")}</ol></nav>`:""}
+      <div class="rel"><b>함께 읽으면 좋은 글</b>${rel.map(r=>`<a href="#post-${r.slug}">${r.title}</a>`).join("")}</div>
+    </aside>
+  </div>`;
+  window.scrollTo(0,0);
+  app.querySelectorAll("[data-jump]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();document.getElementById(a.dataset.jump)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}));
+  $("#copy").addEventListener("click",()=>{
+    const url=location.href;
+    const ok=()=>toast("링크를 복사했습니다");
+    try{navigator.clipboard.writeText(url).then(ok,()=>toast(url))}catch(e){toast(url)}
+  });
+  setupChecklist();
+}
+
+function setupChecklist(){
+  const boxes=[...app.querySelectorAll('.check input')];
+  if(!boxes.length) return;
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem("kit")||"{}")}catch(e){}
+  const upd=()=>{const n=boxes.filter(b=>b.checked).length;const el=$("#kit-progress");if(el) el.textContent=`준비 완료 ${n} / ${boxes.length}`+(n===boxes.length?" · 우리 집 구급상자 준비 끝!":"")};
+  boxes.forEach(b=>{b.checked=!!saved[b.id];b.addEventListener("change",()=>{saved[b.id]=b.checked;try{localStorage.setItem("kit",JSON.stringify(saved))}catch(e){}upd()})});
+  upd();
+}
+
+function toast(msg){
+  const t=document.createElement("div");t.className="toast";t.textContent=msg;t.setAttribute("role","status");
+  document.body.appendChild(t);setTimeout(()=>t.remove(),2200);
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* 대표 글 일러스트: 반창고·거즈 패턴을 캔버스로 */
+function drawArt(){
+  const c=$("#art");if(!c)return;
+  const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  c.width=r.width*dpr;c.height=r.height*dpr;
+  const g=c.getContext("2d");g.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement);
+  const accent=cs.getPropertyValue("--accent").trim(),paper=cs.getPropertyValue("--paper").trim(),line=cs.getPropertyValue("--line").trim();
+  const W=r.width,H=r.height;
+  g.strokeStyle=line;g.lineWidth=1;
+  for(let x=0;x<W;x+=18){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+  for(let y=0;y<H;y+=18){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  const band=(cx,cy,w,h,rot)=>{
+    g.save();g.translate(cx,cy);g.rotate(rot);
+    g.fillStyle=paper;g.strokeStyle=accent;g.lineWidth=2;
+    g.beginPath();g.roundRect(-w/2,-h/2,w,h,h/2);g.fill();g.stroke();
+    g.fillStyle=accent;g.globalAlpha=.18;g.fillRect(-w*.18,-h/2+4,w*.36,h-8);g.globalAlpha=1;
+    g.fillStyle=accent;
+    for(let i=-3;i<=3;i++){if(Math.abs(i)<2)continue;g.beginPath();g.arc(i*w/9,0,2,0,7);g.fill()}
+    g.restore();
+  };
+  band(W*.42,H*.45,Math.min(W*.7,320),64,-.35);
+  band(W*.6,H*.62,Math.min(W*.55,250),52,.42);
+  g.save();g.translate(W*.8,H*.24);g.fillStyle=accent;
+  g.fillRect(-7,-22,14,44);g.fillRect(-22,-7,44,14);g.restore();
+}
+
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith("post-")) article(h.slice(5));
+  else if(h.startsWith("cat-")) {home(h.slice(4));window.scrollTo(0,0)}
+  else home();
+}
+$("#q").addEventListener("input",e=>{query=e.target.value;if(location.hash.startsWith("#post-")){history.replaceState(null,"","#home")}const h=location.hash.slice(1);home(h.startsWith("cat-")?h.slice(4):"all")});
+addEventListener("hashchange",()=>{if(!location.hash.startsWith("#post-")&&query){query="";$("#q").value=""}route()});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if($("#art"))drawArt()},150)});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if($("#art"))drawArt()});
+route();
+</script>
+
+</body></html>
