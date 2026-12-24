@@ -50,6 +50,7 @@ function head({ title, desc, url, css, type = "website", extra = "" }) {
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
+<meta name="google-site-verification" content="4CtrHWETwwaT0ucLAowuvt1J_qiAdMjt17F4QuIPpuk">
 <meta name="author" content="${ORG_NAME}">
 <meta name="robots" content="index,follow,max-snippet:-1">
 ${FONTS}
