@@ -30,4 +30,4 @@
 ## 생활 건강
 
 - [우리 집 구급상자, 이 14가지면 충분합니다](https://myungkook96.github.io/Emergency-Medical-Information/posts/first-aid-kit.html): 가정용 구급상자는 상처·지혈용품 6가지, 도구 4가지, 상비약과 비상연락처 메모 4가지면 충분합니다. 많이 채우기보다 필요할 때 바로 찾을 수 있게 정리하고, 6개월마다 약의 사용기한을 점검하는 것이 핵심입니다.
-- [손 씻기 30초, 제대로 하면 감염병 절반이 줄어듭니다](https://myungkook96.github.io/Emergency-Medical-Information/posts/hand-washing.html): 흐르는 물에 비누로 30초 이상, 손바닥·손등·손가락 사이·손가락 마디·엄지·손톱 밑 6곳을 빠짐없이 씻는 것이 올바른 손 씻기입니다. 물과 비누가 없을 때는 알코올 60% 이상 손 소독제를 마를 때까지 문지릅니다.
+- [손 씻기 30초, 제대로 하면 감염병을 크게 줄일 수 있습니다](https://myungkook96.github.io/Emergency-Medical-Information/posts/hand-washing.html): 흐르는 물에 비누로 30초 이상, 손바닥·손등·손가락 사이·손가락 마디·엄지·손톱 밑 6곳을 빠짐없이 씻는 것이 올바른 손 씻기입니다. 물과 비누가 없을 때는 알코올 60% 이상 손 소독제를 마를 때까지 문지릅니다.

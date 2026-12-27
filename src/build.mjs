@@ -49,7 +49,12 @@ function head({ title, desc, url, css, type = "website", extra = "" }) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${BASE}assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="구급상자 노트 · 발행 ㈜이모스트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${BASE}assets/og.png">
 <meta name="google-site-verification" content="4CtrHWETwwaT0ucLAowuvt1J_qiAdMjt17F4QuIPpuk">
 <meta name="author" content="${ORG_NAME}">
 <meta name="robots" content="index,follow,max-snippet:-1">
